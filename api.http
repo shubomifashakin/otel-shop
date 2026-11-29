@@ -68,7 +68,8 @@ Content-Type: application/json
 
 
 ### 7. See the cart
-# Returns the items as a bare array, newest page first with an optional cursor.
+# Returns `{ hasNextPage, items, cursor, totalItems }`. Items are ordered by
+# product id, and `cursor` holds the last id on the page when there is more.
 
 GET {{host}}/cart
 
@@ -97,14 +98,15 @@ x-idempotency-key: reader-checkout-1
 
 ### 10. Payment history
 # Poll this after a moment and the status will have moved to `succeeded` or
-# `failed`. The provider fails about 20% of the time.
+# `failed`. The provider succeeds by default. Set SUCCESS_RATE=0 to make every
+# payment fail instead.
 
 GET {{host}}/payments
 
 
 ### 11. Confirm the cart was cleared
-# Empty array on success. A failed payment leaves the cart alone so you can
-# retry it.
+# `items` comes back empty on success. A failed payment leaves the cart alone so
+# you can retry it.
 
 GET {{host}}/cart
 
