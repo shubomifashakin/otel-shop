@@ -69,7 +69,8 @@ Content-Type: application/json
 
 
 ### 7. See the cart
-# Returns the items as a bare array, newest page first with an optional cursor.
+# Returns `{ hasNextPage, items, cursor, totalItems }`. Items are ordered by
+# product id, and `cursor` holds the last id on the page when there is more.
 # You should see a trace that spans across 2 services (gateway and cart)
 # You could also see auth appear sometimes
 GET {{host}}/cart
@@ -105,9 +106,9 @@ Content-Type: application/json
 # There are three outcomes, and each has a different shape:
 #  - declined up front (INITIALIZE_ACCEPT_RATE=0) — no webhook at all. this request
 #    itself returns 503, and payment releases the stock inside it. nothing on kafka
-#  - accepted, then failed (WEBHOOK_SUCCESS_RATE=0) — 201 here, then a webhook trace
+#  - accepted, then failed (WEBHOOK_SUCCESS_RATE=0) — 202 here, then a webhook trace
 #    across payments and products (by kafka, to release the stock)
-#  - succeeded — 201 here, then a webhook trace across payments, products (by
+#  - succeeded — 202 here, then a webhook trace across payments, products (by
 #    kafka, to settle the stock) and cart (by kafka, to clear the users cart)
 POST {{host}}/payments/checkout
 x-idempotency-key: reader-checkout-1
@@ -115,15 +116,15 @@ x-idempotency-key: reader-checkout-1
 
 ### 10. Payment history
 # Poll this after a moment and the status will have moved to `succeeded` or
-# `failed`. 
-# It should span across 2 services (gateway and payments). 
+# `failed`.
+# It should span across 2 services (gateway and payments).
 # auth also, if the jwk cache has expired
 GET {{host}}/payments
 
 
 ### 11. Confirm the cart was cleared
-# Empty array on success. A failed payment leaves the cart alone so you can
-# retry it.
+# `items` comes back empty on success. A failed payment leaves the cart alone so
+# you can retry it.
 
 GET {{host}}/cart
 
